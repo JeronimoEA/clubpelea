@@ -41,4 +41,47 @@ public class PeleaController {
 
         return peleaRepository.save(pelea);
     }
+
+    @DeleteMapping("/{id}")
+    public void eliminar(@PathVariable Long id) {
+        peleaRepository.deleteById(id);
+    }
+
+    @PostMapping("/{id}/simular")
+    public Pelea simular(@PathVariable Long id) {
+
+      
+        Pelea pelea = peleaRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Pelea no encontrada"));
+
+
+        Peleador p1 = pelea.getPeleador1();
+        Peleador p2 = pelea.getPeleador2();
+
+
+       double probabilidadP1 = (double) p1.getVictorias() /
+            (p1.getVictorias() + p1.getDerrotas() + 1);
+
+        Peleador ganador;
+        Peleador perdedor;
+
+        if (Math.random() < probabilidadP1) {
+            ganador = p1;
+            perdedor = p2;
+        } else {
+            ganador = p2;
+            perdedor = p1;
+        }
+
+        pelea.setGanador(ganador);
+
+        ganador.setVictorias(ganador.getVictorias() + 1);
+        perdedor.setDerrotas(perdedor.getDerrotas() + 1);
+
+        peleadorRepository.save(ganador);
+        peleadorRepository.save(perdedor);
+        return peleaRepository.save(pelea);
+    }
+
+    
 }
